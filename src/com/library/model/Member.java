@@ -37,7 +37,7 @@ public abstract class Member {
 
     public boolean hasOverdue(LocalDate today) {        // AI: Loan의 전체 구조에서 isOverdue의 구조 재확인.
         return activeLoans.stream()
-                .anyMatch(loan -> loan.isOverdue(today));    // AI: 스트림 문법 중 anyMatch 추천. (하나라도 맞으면 true 출력에 적합.) TODO: 이전엔 filter().count()로 구현했음.
+                .anyMatch(loan -> loan.isOverdue(today));    // AI: 스트림 문법 중 anyMatch 추천. (하나라도 맞으면 true 출력에 적합.)
     }   // today라는 추가 인자를 받기 때문에 메소드 참조말고 람다식 쓰기.
 
 
