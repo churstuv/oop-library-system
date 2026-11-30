@@ -42,26 +42,139 @@ java.util, java.util.stream(자료와 회원 관리 및 검색),
 javax.swing, java.awt(ui)
 
 ### 프로젝트 폴더 구조
+```
 src/com/library
+├── Main.java        프로그램 시작점 (서비스 생성, 시연 데이터 적재, 메인 창 실행)
+├── model            도메인 객체 (자료·회원·대출의 상태와 규칙)
+├── service          업무 흐름 (대출·반납 조율, 자료·회원 등록·조회, 날짜 관리)
+├── exception        업무 규칙 위반 예외
+├── util             시연용 초기 데이터 생성
+└── ui               Swing 화면 (업무 로직은 호출만 함)
+```
 
-|-- Main.java  : 객체 생성, 시연 데이터, 메인 창 띄우기
+**model 패키지**
+| 클래스 | 종류 | 역할 |
+|---|---|---|
+| Loanable | 인터페이스 | 대출 가능 여부와 대출 기간을 알려 주는 규약 |
+| ItemStatus | enum | 자료 상태 (AVAILABLE: 비치 중, ON_LOAN: 대출 중) |
+| LibraryItem | 추상 클래스 | 모든 자료의 공통 속성(id, 제목, 저자)과 상태 변경 메소드 |
+| Book / Magazine / ReferenceBook | 상속 클래스 | 자료 종류별 대출 기간·연체료 정책 (잡지는 연체료 상한 1,000원) |
+| Member | 추상 클래스 | 회원 공통 정보와 대출 목록 관리 (목록은 읽기 전용으로 노출) |
+| GeneralMember / StudentMember | 상속 클래스 | 회원 유형별 최대 대출 권수 (일반 5권, 학생 3권) |
+| Loan | 일반 클래스 | 한 번의 대출 기록. 반납 예정일, 연체 판정, 연체료 계산 |
 
-|-- model  : 도메인 객체 - 자료, 회원, 대출의 상태와 규칙이 있음. (자료, 회원, 대출 등과 같은 내용)
+**service 패키지**
+| 클래스 | 역할 |
+|---|---|
+| LibraryClock | 시스템 날짜를 한 곳에서 관리 (시연용 날짜 변경 포함) |
+| CatalogService | 자료 등록과 검색 (F1, F2) |
+| MemberService | 회원 등록과 조회 (F3) |
+| LoanService | 대출·반납 흐름 조율, 회원 대출 현황·이력, 연체 목록 (F4~F7) |
 
-|-- service  : 업무 흐름 - 대출, 반납 등의 업무 흐름 담당. (오늘의 날짜 관리, 회원과 자료 등록 및 검색, 대출 반납 등의 업무 처리)
+**exception 패키지**
+| 클래스 | 발생 상황 |
+|---|---|
+| OverdueMemberException | 연체 중인 자료가 있는 회원이 대출을 시도할 때 |
+| LoanLimitExceededException | 회원의 대출 권수가 최대치에 도달했을 때 |
+| ItemNotAvailableException | 참고도서를 대출하거나 이미 대출 중인 자료를 대출하려 할 때 |
 
-|-- exception  : 예외 상황 처리 (이미 대출 중인 책을 대출, 연체 중인 회원의 대출 시도 등 예외 상황에 대한 처리)
-
-|-- util  : 시연용 데이터
-
-|__ ui  : main 실행 시, 표시되는 창(ui)
+**util / ui 패키지**
+| 클래스 | 역할 |
+|---|---|
+| SampleDataFactory | 시연용 자료 6종, 회원 2명, 대출·반납 기록 생성 |
+| MainFrame | 창과 탭 4개 구성 |
+| BookPanel | 자료 검색, 대출, 반납 화면 |
+| MemberPanel | 회원 대출 현황과 이력 조회 화면 |
+| OverduePanel | 연체 목록과 예상 연체료 화면 |
+| AdminPanel | 자료·회원 등록, 시연용 날짜 설정 화면 |
+| ItemTableModel / LoanTableModel / OverdueTableModel | 각 표에 보여 줄 데이터 |
+| Dialogs | 안내·오류 창 공통 처리 |
+| Refreshable | 탭이 선택될 때 화면을 새로고침하는 규약 (MainFrame은 이 인터페이스로만 호출) |
 
 ### 실행 방법 설명
 1) JDK, intelliJ IDEA 설치 및 저장소 내려받기(git clone https://github.com/churstuv/oop-library-system)
 2) File → Project Structure → Project에서 Project SDK를 JDK 21로 설정합니다.
    src 폴더가 소스 루트로 인식되는지 확인. 아니라면 src를 우클릭해 Mark Directory as → Sources Root로 지정.
 3) 빌드
-4) main 실행
+4) `src/com/library/Main.java` 실행 (Main 클래스의 main 메소드)
+
+### 객체지향 설계 구조
+```mermaid
+classDiagram
+  class Loanable {
+    <<interface>>
+    +canBeLoaned() boolean
+    +getLoanPeriodDays() int
+  }
+  class LibraryItem {
+    <<abstract>>
+    -status ItemStatus
+    +markOnLoan()
+    +markAvailable()
+    +calculateLateFee(int) int
+  }
+  class Book
+  class Magazine
+  class ReferenceBook
+  class Member {
+    <<abstract>>
+    -activeLoans List~Loan~
+    +getMaxLoanCount() int
+    +hasOverdue(LocalDate) boolean
+    +addLoan(Loan)
+    +removeLoan(Loan)
+  }
+  class GeneralMember
+  class StudentMember
+  class Loan {
+    +isOverdue(LocalDate) boolean
+    +calculateFee(LocalDate) int
+    +markReturned(LocalDate)
+  }
+  class LoanService
+  class CatalogService
+  class MemberService
+  class LibraryClock
+  class Refreshable {
+    <<interface>>
+    +refresh()
+  }
+  class MainFrame
+  class BookPanel
+  class MemberPanel
+  class OverduePanel
+  Loanable <|.. LibraryItem
+  LibraryItem <|-- Book
+  LibraryItem <|-- Magazine
+  LibraryItem <|-- ReferenceBook
+  Member <|-- GeneralMember
+  Member <|-- StudentMember
+  Member "1" o-- "*" Loan : activeLoans
+  Loan --> LibraryItem
+  Loan --> Member
+  LoanService --> CatalogService
+  LoanService --> MemberService
+  LoanService --> LibraryClock
+  LoanService o-- "*" Loan
+  Refreshable <|.. BookPanel
+  Refreshable <|.. MemberPanel
+  Refreshable <|.. OverduePanel
+  MainFrame --> Refreshable
+  BookPanel --> LoanService
+  MemberPanel --> LoanService
+  OverduePanel --> LoanService
+```
+
+**관계 요약**
+| 관계 | 의미 |
+|---|---|
+| LibraryItem → Loanable (구현) | 자료는 대출 규약을 따른다 |
+| Book, Magazine, ReferenceBook → LibraryItem (상속) | 자료 종류별 대출 정책 차이 |
+| GeneralMember, StudentMember → Member (상속) | 회원 유형별 대출 한도 차이 |
+| Member ◇ Loan (집합) | 회원이 현재 대출 목록을 가짐 |
+| LoanService → CatalogService, MemberService, LibraryClock (의존) | 자료·회원 조회, 현재 날짜 조회 |
+| 화면 패널 → LoanService (의존) | 화면 입력을 업무 흐름에 연결. 서비스는 화면을 참조하지 않음 |
+| MainFrame → Refreshable | 패널의 구체 타입을 모르고 새로고침을 요청 |
 
 ### OOP 적용 내용과 설계이유 설명
 
@@ -119,6 +232,17 @@ AI 활용 위치:
 - model/Member.java (activeLoans 은닉, canBorrowMore, hasOverdue, removeLoan)
 - model/Magazine.java (calculateLateFee 상한 처리)
 
+
+AI 활용 내역 중 팀이 검토하거나 수정한 부분:
+
+| 파일 | AI가 제안한 내용 | 팀 검토·수정 내용 |
+|---|---|---|
+| model/Loan.java | 날짜 더하기(plusDays), 일수 차이 계산(ChronoUnit.DAYS.between) | 연체 판정 조건을 `isReturned() && ...`에서 `!isReturned() && ...`로 수정 (커밋 1a758f3) |
+| model/Member.java | 생성자에서 대출 목록을 내부에서 초기화하고 읽기 전용으로 반환 | 외부에서 대출 목록을 받던 생성자를 제거 (커밋 02572dd) |
+| model/Member.java | hasOverdue를 스트림 anyMatch로 변경, canBorrowMore 조건 단축 | 반영 |
+| model/Magazine.java | Math.min으로 연체료 상한 처리 | 쉬운 코드를 위해 기존 if문 유지 |
+| service, exception, util, ui, Main | 골격 및 구현 (커밋 6e9f0f7) | [팀 확인 필요: 검토·수정 내용] |
+
 ### 기능 테스트 결과
 시연 시나리오 1~9를 화면 없이 서비스 계층에서 실행해 확인했습니다. (JDK 21, 시연 데이터 적재 직후 기준)
 
@@ -135,6 +259,9 @@ AI 활용 위치:
 | 9 | 날짜를 오늘로 복구 | 통과 |
 
 시나리오 8은 날짜를 15일 뒤로 설정해야 오늘 대출한 B003도 연체 목록에 나타납니다(반납 예정일 당일은 연체가 아님).
+
+발견해서 수정한 오류
+- 대출 연체 판정(Loan.isOverdue)이 반납된 대출을 연체로 판단하고 있었음. 미반납이면서 반납 예정일이 지난 대출을 연체로 판단하도록 수정한 뒤 연체 차단·연체 목록·연체료 시나리오(4~6, 8)가 정상 동작함.
 
 ### 객체 지향 설계 개선 내용 (초기, 최종의 변경 사항과 변경 이유)
 
