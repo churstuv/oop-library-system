@@ -109,9 +109,32 @@ src/com/library
 
 주요 활용 내용 : 설계 검토, 클래스 구현, 오류 및 누락 사항 점검
 
+AI 활용 위치:
+- service 패키지 (LoanService, CatalogService, MemberService, LibraryClock)
+- exception 패키지 (OverdueMemberException, LoanLimitExceededException, ItemNotAvailableException)
+- util/SampleDataFactory (시연 데이터 생성)
+- ui 패키지 (MainFrame, BookPanel, AdminPanel, ItemTableModel, Dialogs)
+- Main (프로그램 시작점)
+- model/Loan.java (dueDate 계산, isOverdue, getOverdueDays)
+- model/Member.java (activeLoans 은닉, canBorrowMore, hasOverdue, removeLoan)
+- model/Magazine.java (calculateLateFee 상한 처리)
+
 ### 기능 테스트 결과
+시연 시나리오 1~9를 화면 없이 서비스 계층에서 실행해 확인했습니다. (JDK 21, 시연 데이터 적재 직후 기준)
 
+| 시나리오 | 내용 | 결과 |
+|---|---|---|
+| 1 | '자바' 제목 검색 → B001 | 통과 |
+| 2 | G001 B003 대출 → 반납 예정일 오늘+14일 | 통과 |
+| 3 | G001 참고도서(R001) 대출 시도 → 대출 불가 예외 | 통과 |
+| 4 | 연체 중인 S001 대출 시도 → 연체 차단 예외 | 통과 |
+| 5 | 연체 목록에 M001 23일, 예상 연체료 1,000원(상한 적용) | 통과 |
+| 6 | S001 M001 반납 → 연체료 1,000원, 이후 연체 해제 | 통과 |
+| 7 | G001 현재 대출(B001) 및 이력(B002 반납 포함) 조회 | 통과 |
+| 8 | 날짜를 14일 뒤로 설정 → B001 연체 목록 표시 | 통과 |
+| 9 | 날짜를 오늘로 복구 | 통과 |
 
+시나리오 8은 날짜를 15일 뒤로 설정해야 오늘 대출한 B003도 연체 목록에 나타납니다(반납 예정일 당일은 연체가 아님).
 
 ### 객체 지향 설계 개선 내용 (초기, 최종의 변경 사항과 변경 이유)
 
