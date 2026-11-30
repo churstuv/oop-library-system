@@ -58,16 +58,27 @@ src/com/library
 
 ### 실행 방법 설명
 1) JDK, intelliJ IDEA 설치 및 저장소 내려받기(git clone https://github.com/churstuv/oop-library-system)
-2) File → Project Structure → Project에서 Project SDK를 JDK [확인 필요: 버전] 으로 설정합니다.
+2) File → Project Structure → Project에서 Project SDK를 JDK 21로 설정합니다.
    src 폴더가 소스 루트로 인식되는지 확인. 아니라면 src를 우클릭해 Mark Directory as → Sources Root로 지정.
 3) 빌드
 4) main 실행
 
 ### OOP 적용 내용과 설계이유 설명
-1) **은닉성** (LibraryItem(status), Member(activeLoans)) : 자료의 상태는 markOnLoan()과 markAvailable() 로만 변경 가능하게 해서 잘못된 상태 변경 방지. 대출 목록은 읽기 전용.
-2) **상속성** (Book, Magazine, ReferenceBook, GeneralMember, StudentMember) : 도서자료와 회원의 공통 속성과 기능을 부모 클래스에 두고, 대출 기간, 연체료, 최대 권수와 같은 종류별 차이만 하위 클래스에서 정함.
-3) **다형성** (Magazine.calculateLateFee(), Member.getMaxLoanCount()) : 같은 메소드를 호출할 때 override 사용. 
-4) **추상성** (Loanable(interface), LibraryItem, Member(abstract)) : 대출 서비스가 Loanable 을 통해 대출 가능 여부를 확인.
+**은닉성** :
+
+1) LibraryItem.status : 자료의 상태는 markOnLoan()과 markAvailable() 로만 변경 가능하게 해서 잘못된 상태 변경 방지. 대출 목록은 읽기 전용.
+2) LibraryItem.id, title, author : 자료 번호, 제목이 바뀌는 것을 방지.
+3) Member.activeLoans : 
+
+**상속성** : 도서자료와 회원의 공통 속성과 기능을 부모 클래스에 두고, 대출 기간, 연체료, 최대 권수와 같은 종류별 차이만 하위 클래스에서 정함.
+
+
+
+**다형성** : 같은 메소드를 호출할 때 override 사용. 
+
+
+**추상성** : 대출 서비스가 Loanable 을 통해 대출 가능 여부를 확인.
+
 
 ### 생성형 AI 활용
 사용 도구 : Claude
