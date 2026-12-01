@@ -53,6 +53,7 @@ src/com/library
 ```
 
 **model 패키지**
+
 | 클래스 | 종류 | 역할 |
 |---|---|---|
 | Loanable | 인터페이스 | 대출 가능 여부와 대출 기간을 알려 주는 규약 |
@@ -64,6 +65,7 @@ src/com/library
 | Loan | 일반 클래스 | 한 번의 대출 기록. 반납 예정일, 연체 판정, 연체료 계산 |
 
 **service 패키지**
+
 | 클래스 | 역할 |
 |---|---|
 | LibraryClock | 시스템 날짜를 한 곳에서 관리 (시연용 날짜 변경 포함) |
@@ -72,6 +74,7 @@ src/com/library
 | LoanService | 대출·반납 흐름 조율, 회원 대출 현황·이력, 연체 목록 (F4~F7) |
 
 **exception 패키지**
+
 | 클래스 | 발생 상황 |
 |---|---|
 | OverdueMemberException | 연체 중인 자료가 있는 회원이 대출을 시도할 때 |
@@ -79,6 +82,7 @@ src/com/library
 | ItemNotAvailableException | 참고도서를 대출하거나 이미 대출 중인 자료를 대출하려 할 때 |
 
 **util / ui 패키지**
+
 | 클래스 | 역할 |
 |---|---|
 | SampleDataFactory | 시연용 자료 6종, 회원 2명, 대출·반납 기록 생성 |
@@ -166,6 +170,7 @@ classDiagram
 ```
 
 **관계 요약**
+
 | 관계 | 의미 |
 |---|---|
 | LibraryItem → Loanable (구현) | 자료는 대출 규약을 따른다 |
